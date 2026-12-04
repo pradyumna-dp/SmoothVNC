@@ -6,6 +6,7 @@ P = int("FFFFFFFFFFFFFFFFC90FDAA22168C234C4C6628B80DC1CD129024E088A67CC74020BBEA
 KL = 128
 s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 s.bind(("127.0.0.1", 5960)); s.listen(1)
+print("listening", flush=True)
 c, _ = s.accept()
 def rx(n):
     b = b""

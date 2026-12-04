@@ -16,8 +16,8 @@ sleep 2
 export DISPLAY=:55
 xsetroot -solid '#335577'
 convert -size 480x320 plasma:fractal $T/photo.png
-xterm -geometry 80x24+20+20 -e bash -c 'ls --color=always /usr/bin | head -100; for i in $(seq 0 255); do printf "\e[48;5;${i}m  "; done; sleep 600' &
-display -geometry +600+60 $T/photo.png &
+xterm -geometry 80x24+20+20 -e bash -c 'ls --color=always /usr/bin | head -100; for i in $(seq 0 255); do printf "\e[48;5;${i}m  "; done; sleep 600' >/dev/null 2>&1 &
+display -geometry +600+60 $T/photo.png >/dev/null 2>&1 &
 sleep 3
 
 H() { mono $T/harness.exe 127.0.0.1 5955 "" secret12 "$1" "$2" "$T/$3.ppm" >/dev/null; }
@@ -33,8 +33,14 @@ H default Auto jpeg
 psnr=$(compare -metric PSNR $T/raw.ppm $T/jpeg.ppm null: 2>&1 | cut -d' ' -f1 || true)
 echo "INFO tight+jpeg PSNR $psnr dB"
 
-python3 tests/ard_stub.py > $T/ard.log 2>&1 &
-sleep 1
-if mono $T/harness.exe 127.0.0.1 5960 m1 "p@ss wörd" default Auto $T/ard.ppm >/dev/null && grep -q "got m1" $T/ard.log; then
-  echo "PASS ARD (Apple) login"; else echo "FAIL ARD login"; cat $T/ard.log; fail=1; fi
+python3 -u tests/ard_stub.py > $T/ard.log 2>&1 &
+STUB=$!
+for i in $(seq 1 50); do grep -q listening $T/ard.log && break; sleep 0.1; done
+if mono $T/harness.exe 127.0.0.1 5960 m1 "p@ss wörd" default Auto $T/ard.ppm > $T/ard-client.log 2>&1; then ok=1; else ok=0; fi
+wait $STUB 2>/dev/null || true
+if [ $ok = 1 ] && grep -q "got m1" $T/ard.log; then
+  echo "PASS ARD (Apple) login"
+else
+  echo "FAIL ARD login"; echo "--- server:"; cat $T/ard.log; echo "--- client:"; cat $T/ard-client.log; fail=1
+fi
 exit $fail
