@@ -1,0 +1,39 @@
+name: Release
+
+# Push a tag like v1.0.0 (matching AssemblyInformationalVersion) to publish a GitHub release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mono-devel nsis zip
+
+      - name: Check tag matches version
+        run: |
+          V=$(grep -oP 'AssemblyInformationalVersion\("\K[^"]+' src/SmoothVNC/Properties/AssemblyInfo.cs)
+          if [ "v$V" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match version $V in AssemblyInfo.cs"; exit 1
+          fi
+
+      - name: Build
+        run: ./scripts/build.sh
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=${GITHUB_REF_NAME#v}
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/SmoothVNC-$V-Setup.exe" "dist/SmoothVNC-$V-portable.zip" dist/SHA256SUMS.txt \
+            --title "SmoothVNC $V" --generate-notes

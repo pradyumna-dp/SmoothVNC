@@ -1,0 +1,30 @@
+name: Build & test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mono-devel nsis zip \
+            tigervnc-standalone-server tigervnc-tools x11-xserver-utils xterm imagemagick python3-cryptography
+
+      - name: Protocol tests
+        run: ./tests/run-tests.sh
+
+      - name: Build exe, installer and portable zip
+        run: ./scripts/build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SmoothVNC-build
+          path: dist/*

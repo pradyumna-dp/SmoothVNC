@@ -1,0 +1,17 @@
+# Build output
+dist/
+bin/
+obj/
+*.exe
+!installer/*.ico
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# OS
+.DS_Store
+Thumbs.db

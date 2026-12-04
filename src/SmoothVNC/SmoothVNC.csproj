@@ -1,0 +1,18 @@
+<!--
+  Optional .NET 8 build (Windows):
+    dotnet publish src/SmoothVNC/SmoothVNC.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true
+  The official release is built with scripts/build.sh for the .NET Framework 4.8 that ships with Windows.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>SmoothVNC</AssemblyName>
+    <RootNamespace>SmoothVnc</RootNamespace>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Nullable>disable</Nullable>
+    <NoWarn>SYSLIB0021;CA1416</NoWarn>
+  </PropertyGroup>
+</Project>

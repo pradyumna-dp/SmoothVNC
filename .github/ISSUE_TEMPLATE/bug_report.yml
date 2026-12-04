@@ -1,0 +1,41 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SmoothVNC version
+      description: Help → About SmoothVNC
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 24H2"
+  - type: input
+    id: server
+    attributes:
+      label: What are you connecting to?
+      placeholder: "macOS 15.6 Screen Sharing on a Scaleway Mac mini M4 / TigerVNC on Ubuntu / …"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Connecting / login, Display / scaling, Keyboard, Mouse / scrolling, Clipboard / paste, Installer, Other]
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or error messages
+      description: Please remove IP addresses and usernames.
